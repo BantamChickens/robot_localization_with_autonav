@@ -41,3 +41,15 @@ def quaternion_from_euler(roll, pitch, yaw):
     q[3] = cy * cp * cr + sy * sp * sr
 
     return q
+
+def angle_wrap_around(angle):
+    if angle > math.pi: 
+        angle = -math.pi + (angle - math.pi)
+        return angle_wrap_around(angle)
+    
+    elif angle < -math.pi:
+            angle = math.pi + (math.pi + angle)
+            return angle_wrap_around(angle)
+
+    else:
+        return angle
