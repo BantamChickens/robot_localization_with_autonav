@@ -307,12 +307,12 @@ class ParticleFilter(Node):
                 x_running = particle.x
                 y_running = particle.y
                 print(running_particle)
-        new_x_list = np.random.normal(loc=x_running, scale=5, size=self.n_particles, len(self.particle_cloud))
-        new_y_list = np.random.normal(loc=y_running, scale=5, size=self.n_particles, len(self.particle_cloud))
-        for i = 0:200
+        new_x_list = np.random.normal(loc=x_running, scale=5, size=self.n_particles)
+        new_y_list = np.random.normal(loc=y_running, scale=5, size=self.n_particles)
+        for i in range(int(2/3 * len(self.particle_cloud))):
             self.particle_cloud[i].x = new_x_list[np.random.randint(0, len(new_x_list))]
             self.particle_cloud[i].y= new_y_list[np.random.randint(0, len(new_y_list))]
-        for i = 200:len(particle_cloud)
+        for i in range(int(2/3 *len(self.particle_cloud)): int(len(self.particle_cloud))):
             self.particle_cloud[i].x = (np.random.uniform(0, self.occupancy_field.map.width)) * self.occupancy_field.map.resolution
             self.particle_cloud[i].y = (np.random.uniform(0, self.occupancy_field.map.height)) * self.occupancy_field.map.resolution
 
