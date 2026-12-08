@@ -108,9 +108,9 @@ class ParticleFilter(Node):
         self.current_odom_xy_theta = []
         
         #-------------------Store and initialize classes from other files------------------------------------------------
-        node.get_logger().info("confirm")
+        self.get_logger().info("confirm") # chat gpt suggested to make this self
         self.occupancy_field = OccupancyField(self)
-        node.get_logger().info("confirm")
+        self.get_logger().info("confirm") # chat gpt suggested to make this self
         self.transform_helper = TFHelper(self)
         
         #-------------------Multi threading------------------------------------------------
@@ -348,7 +348,7 @@ class ParticleFilter(Node):
         #     particle.w = 1/(get_closest_obstacle_distance(particle.x,particle.y)- min(scan))
         # print(minscan)
         # print(particle_cloud[1].w)
-            all_scans = []
+        all_scans = []
 
         for particle in self.particle_cloud:
             all_scan_points = []
