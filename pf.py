@@ -298,23 +298,31 @@ class ParticleFilter(Node):
         # TODO: figure out how to incoperate the weights
         #particle_x_avg_list = []
         #particle_y_avg_list = []
-        running_particle = 0
-        x_running = []
-        y_running = []
+        # running_particle = 0
+        # x_running = []
+        # y_running = []
+        # for particle in self.particle_cloud:
+        #     if particle.w > running_particle:
+        #         running_particle = particle.w
+        #         x_running = particle.x
+        #         y_running = particle.y
+        #         print(running_particle)
+        # new_x_list = np.random.normal(loc=x_running, scale=5, size=self.n_particles)
+        # new_y_list = np.random.normal(loc=y_running, scale=5, size=self.n_particles)
+        # for i in range(int(2/3 * len(self.particle_cloud))):
+        #     self.particle_cloud[i].x = new_x_list[np.random.randint(0, len(new_x_list))]
+        #     self.particle_cloud[i].y= new_y_list[np.random.randint(0, len(new_y_list))]
+        # for i in range(int(2/3 *len(self.particle_cloud)): len(self.particle_cloud)):
+        #     self.particle_cloud[i].x = (np.random.uniform(0, self.occupancy_field.map.width)) * self.occupancy_field.map.resolution
+        #     self.particle_cloud[i].y = (np.random.uniform(0, self.occupancy_field.map.height)) * self.occupancy_field.map.resolution
+        weights = []
         for particle in self.particle_cloud:
-            if particle.w > running_particle:
-                running_particle = particle.w
-                x_running = particle.x
-                y_running = particle.y
-                print(running_particle)
-        new_x_list = np.random.normal(loc=x_running, scale=5, size=self.n_particles)
-        new_y_list = np.random.normal(loc=y_running, scale=5, size=self.n_particles)
-        for i in range(int(2/3 * len(self.particle_cloud))):
-            self.particle_cloud[i].x = new_x_list[np.random.randint(0, len(new_x_list))]
-            self.particle_cloud[i].y= new_y_list[np.random.randint(0, len(new_y_list))]
-        for i in range(int(2/3 *len(self.particle_cloud)): int(len(self.particle_cloud))):
-            self.particle_cloud[i].x = (np.random.uniform(0, self.occupancy_field.map.width)) * self.occupancy_field.map.resolution
-            self.particle_cloud[i].y = (np.random.uniform(0, self.occupancy_field.map.height)) * self.occupancy_field.map.resolution
+            weights.append(particle.w)
+        new_particle_cloud = []
+        random_particles = np.random.choice(range(len(self.particle_cloud)), self.n_particles, p=weights)
+        for particle in random_particles:
+            new_particle_cloud.append(self.particle_cloud[particle])
+        self.particle_cloud = new_particle_cloud
 
 
     def update_particles_with_laser(self, r, theta):
