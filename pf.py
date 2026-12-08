@@ -19,6 +19,7 @@ from occupancy_field import OccupancyField
 from helper_functions import TFHelper
 from rclpy.qos import qos_profile_sensor_data
 from angle_helpers import quaternion_from_euler
+from angle_helpers import angle_wrap_around
 
 class Particle(object):
     """ Represents a hypothesis (particle) of the robot's pose consisting of x,y and theta (yaw)
@@ -247,11 +248,22 @@ class ParticleFilter(Node):
         #     [sin(theta), cos(theta), delta[1]]
         #     [0, 0, 1 ]
         #     ])
+        # for particle in self.particle_cloud:
+        #     original_x = particle.x
+        #     original_y = particle.y
+        #     particle.x = original_x*cos(delta[2])-original_y*sin(delta[2])
+        #     particle.y = original_x*sin(delta[2])+original_y*cos(delta[2])
+        #     particle.theta = particle.theta + delta[2]
+        
+        translation = math.sqrt(delta[0] **2 + delta[1] **2)
+        rotation_to_drive = angle_wrap_around(math.atan2(delta[1], delta[0]) - old_odom_xy_theta[2]) # chat gpt suggested I use atan2
+        rotation_to_orientation = angle_wrap_around(delta[2] - rotation_to_drive)
+        
         for particle in self.particle_cloud:
-            
-            particle.x = [particle.x*cos(delta[3])+particle.y*sin(delta[3]+delta[0])]
-            particle.y = [-1*particle.y*sin(delta[3])+particle.y*cos(delta[3]+delta[1])]
-            particle.theta = [particle.theta + delta[3]]
+            particle.theta = particle.theta + rotation_to_drive
+            particle.x = particle.x + (cos(particle.theta) * translation)
+            particle.y = particle.y + (sin(particle.theta) * translation)
+            particle.theta = angle_wrap_around(particle.theta + rotation_to_orientation)
 
 
 
@@ -295,8 +307,8 @@ class ParticleFilter(Node):
                 x_running = particle.x
                 y_running = particle.y
                 print(running_particle)
-        new_x_list = np.random.normal(loc=x_running, scale=5, size=1, len(particle_cloud))
-        new_y_list = np.random.normal(loc=y_running, scale=5, size=1, len(particle_cloud))
+        new_x_list = np.random.normal(loc=x_running, scale=5, size=self.n_particles, len(self.particle_cloud))
+        new_y_list = np.random.normal(loc=y_running, scale=5, size=self.n_particles, len(self.particle_cloud))
         for i = 0:200
             self.particle_cloud[i].x = new_x_list[np.random.randint(0, len(new_x_list))]
             self.particle_cloud[i].y= new_y_list[np.random.randint(0, len(new_y_list))]
@@ -324,10 +336,45 @@ class ParticleFilter(Node):
                #running_sum = running_sum.append(get_closest_obstacle_distance(distance))
             #final_list = final_list.append(sum(running_sum))
             #running_sum = []
-        for particle in particle_cloud
-            particle.w = 1/(get_closest_obstacle_distance(particle.x,particle.y)- min(scan))
-        print(minscan)
-        print(particle_cloud[1].w)
+        # for particle in self.particle_cloud:
+        #     particle.w = 1/(get_closest_obstacle_distance(particle.x,particle.y)- min(scan))
+        # print(minscan)
+        # print(particle_cloud[1].w)
+            all_scans = []
+
+        for particle in self.particle_cloud:
+            all_scan_points = []
+            for i in range(len(r)):
+                scan_x = r[i] * cos(theta[i]+particle.theta) + particle.x
+                scan_y = r[i] * sin(theta[i]+particle.theta) + particle.y
+                all_scan_points.append((scan_x,scan_y))
+            all_scans.append((all_scan_points))
+        all_distances = []
+        for j in range(len(self.particle_cloud)):
+            particle_distances = []
+            for i in range(len(all_scans[0])):
+                particle_distances.append((self.occupancy_field.get_closest_obstacle_distance(all_scans[j][i][0],all_scans[j][i][1])))
+            all_distances.append(particle_distances)
+
+        for k in range(len(self.particle_cloud)):
+            if math.isnan(sum(all_distances[k])):
+                for h in range(len(all_distances[k])):
+                    if math.isnan(all_distances[k][h]):
+                       all_distances[k][h] = 10 
+                    else:
+                        all_distances[k][h] = all_distances[k][h]
+                if sum(all_distances[k]) > 0:
+                    self.particle_cloud[k].w = 1/sum(all_distances[k])
+            
+                else:
+                    self.particle_cloud[k].w = 1
+            elif sum(all_distances[k]) > 0:
+                self.particle_cloud[k].w = 1/sum(all_distances[k])
+            
+            else:
+                self.particle_cloud[k].w = 1
+
+        self.normalize_particles()
 
     def update_initial_pose(self, msg):
         """ Callback function to handle re-initializing the particle filter based on a pose estimate.
