@@ -1,5 +1,6 @@
 import math
 import pytest
+from unittest.mock import Mock
 from robot_localization.pf import ParticleFilter, Particle
 
 class FakeParticleFilter:
@@ -11,6 +12,7 @@ class FakeParticleFilter:
         self.particle_stddev_theta = 0.1
 
         self.particle_cloud = []
+        self.get_logger = Mock()  # AI change: provide the logger interface used by update_robot_pose().
 
     def normalize_particles(self):
         ParticleFilter.normalize_particles(self)

@@ -15,11 +15,12 @@ from rclpy.duration import Duration
 import math
 import time
 import numpy as np
-from occupancy_field import OccupancyField
-from helper_functions import TFHelper
+# AI change: use package-qualified imports so ROS can load these helpers reliably.
+from robot_localization.occupancy_field import OccupancyField
+from robot_localization.helper_functions import TFHelper
 from rclpy.qos import qos_profile_sensor_data
-from angle_helpers import quaternion_from_euler
-from angle_helpers import angle_wrap_around
+from robot_localization.angle_helpers import quaternion_from_euler
+from robot_localization.angle_helpers import angle_wrap_around
 
 class Particle(object):
     """ Represents a hypothesis (particle) of the robot's pose consisting of x,y and theta (yaw)
@@ -133,7 +134,7 @@ class ParticleFilter(Node):
             We are using a separate thread to run the loop_wrapper to work around
             issues with single threaded executors in ROS2 """
         while True:
-            node.get_logger().info("true")
+            self.get_logger().info("true")  # AI change: use this node's logger instead of an undefined global.
             self.run_loop()
             time.sleep(0.1)
 
@@ -144,7 +145,7 @@ class ParticleFilter(Node):
             
             You do not need to modify this function, but it is helpful to understand it.
         """
-        node.get_logger().info("running")
+        self.get_logger().info("running")  # AI change: use this node's logger instead of an undefined global.
         if self.scan_to_process is None:
             return
         msg = self.scan_to_process
@@ -207,9 +208,10 @@ class ParticleFilter(Node):
             #particle_pose.append(pose_index)
         
         best_guess = max(self.particle_cloud, key= lambda p: p.w)
-        x = best_guess[0]
-        y = best_guess[1]
-        q = quaternion_from_euler(0, 0, best_guess[2])
+        # AI change: Particle is an object, so read its attributes rather than indexing it.
+        x = best_guess.x
+        y = best_guess.y
+        q = quaternion_from_euler(0, 0, best_guess.theta)
         
         self.robot_pose = Pose(position=Point(x=x, y=y, z=0.0),
                                orientation=Quaternion(x=q[0], y=q[1], z=q[2], w=q[3]))

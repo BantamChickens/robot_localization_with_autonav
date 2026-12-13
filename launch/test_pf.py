@@ -35,7 +35,8 @@ def generate_launch_description():
             parameters=[{"yaml_filename": LaunchConfiguration('map_yaml')}],
             output='screen'
         ),
-        Node(package='robot_localization',
+        # AI change: launch this package's PF executable, not the separate robot_localization package.
+        Node(package='robot_localization_with_autonav',
              executable='pf.py',
              name='my_pf',
              parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time')}],
