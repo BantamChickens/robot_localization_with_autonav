@@ -43,6 +43,7 @@ def quaternion_from_euler(roll, pitch, yaw):
     return q
 
 def angle_wrap_around(angle):
+    "accounts for 360 degrees being equal to 0 degrees"
     if angle > math.pi: 
         angle = -math.pi + (angle - math.pi)
         return angle_wrap_around(angle)

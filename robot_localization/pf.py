@@ -187,6 +187,7 @@ class ParticleFilter(Node):
         return math.fabs(new_odom_xy_theta[0] - self.current_odom_xy_theta[0]) > self.d_thresh or \
                math.fabs(new_odom_xy_theta[1] - self.current_odom_xy_theta[1]) > self.d_thresh or \
                math.fabs(new_odom_xy_theta[2] - self.current_odom_xy_theta[2]) > self.a_thresh
+    # this checks if the neato has moved far enough for an update
 
     #Update most likely robot location based on new particle info
     def update_robot_pose(self):
@@ -222,7 +223,7 @@ class ParticleFilter(Node):
         else:
             self.get_logger().warn("Can't set map->odom transform since no odom data received")
 
-    def update_particles_with_odom(self):
+    def update_particles_with_odom(self): 
         """ Update the particles using the newly given odometry pose.
             The function computes the value delta which is a tuple (x,y,theta)
             that indicates the change in position and angle between the odometry
@@ -261,7 +262,7 @@ class ParticleFilter(Node):
         rotation_to_drive = angle_wrap_around(math.atan2(delta[1], delta[0]) - old_odom_xy_theta[2]) # chat gpt suggested I use atan2
         rotation_to_orientation = angle_wrap_around(delta[2] - rotation_to_drive)
         
-        for particle in self.particle_cloud:
+        for particle in self.particle_cloud: # iterates through each particle based on how the neato moved
             particle.theta = particle.theta + rotation_to_drive
             particle.x = particle.x + (cos(particle.theta) * translation)
             particle.y = particle.y + (sin(particle.theta) * translation)
@@ -289,7 +290,7 @@ class ParticleFilter(Node):
     #             ])
     #         self.particle_cloud[particle] matrix * current_particle
 
-    def resample_particles(self):
+    def resample_particles(self): 
         """ Resample the particles according to the new particle weights.
             The weights stored with each particle should define the probability that a particular
             particle is selected in the resampling step.  You may want to make use of the given helper
